@@ -56,10 +56,14 @@ def collect_evidence(report: dict) -> None:
 
 
 def run_task(app, report: dict, title: str, prompt: str, timeout: float) -> dict:
+    models = app.request("/api/v1/models")["data"].get("models", [])
+    profile = next((item for item in models if item.get("id") == report["model"]), {})
+    effort = profile.get("default_reasoning_effort") or "medium"
+    report["reasoning_effort"] = effort
     config = {
         "project_id": "default", "title": title, "agent_id": "mdo.default",
         "model_id": report["model"], "permission_profile": "full-access",
-        "reasoning_effort": "medium", "max_output_tokens": 8192,
+        "reasoning_effort": effort, "max_output_tokens": 8192,
     }
     if report.get("protocol_requested"):
         config["protocol"] = report["protocol_requested"]
