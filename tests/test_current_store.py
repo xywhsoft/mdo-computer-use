@@ -36,4 +36,3 @@ def main():
  assert api.request('/account')['state']=='signed_in';evidence['existing_account_preserved']=True
  a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print(json.dumps(evidence,ensure_ascii=True))
 if __name__=='__main__':main()
-
