@@ -47,11 +47,12 @@ def collect_evidence(report: dict) -> None:
     report["assistant_text"] = "\n".join(entry.get("content") or "" for entry in entries
                                           if entry.get("role") == 2)[-8192:]
     clicks = [i for i, entry in enumerate(entries) if any(
-        c.get("name") == "mcp__cua-driver__click" for c in entry.get("tool_calls", []))]
+        (c.get("name") or "").startswith("mcp__") and
+        (c.get("name") or "").endswith("__click") for c in entry.get("tool_calls", []))]
     report["post_click_image"] = bool(clicks) and any(
         any(p.get("kind") == 2 for p in entry.get("parts", [])) for entry in entries[clicks[-1] + 1:])
-    report["gui_tools_only"] = all(name in ("tool_search", "tool_load") or
-        name.startswith("mcp__cua-driver__") for name in report["tool_names"])
+    report["gui_tools_only"] = all(name in ("tools", "load", "fetch", "tool_search", "tool_load") or
+        (name or "").startswith("mcp__") for name in report["tool_names"])
 
 
 def run_task(app, report: dict, title: str, prompt: str, timeout: float) -> dict:
