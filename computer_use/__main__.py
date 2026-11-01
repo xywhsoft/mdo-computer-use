@@ -14,6 +14,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
+HOST_SOURCE = Path(os.environ.get('MDO_SOURCE_ROOT', str(ROOT.parent / 'mdo'))).resolve()
 STATE = ROOT / ".build/computer-use"
 HOME = ROOT / "mdo-home"
 
@@ -52,7 +53,7 @@ def configuration(port: int, headless: bool) -> dict:
                "host_default": {"enabled": True, "name": "mdo", "path": "web",
                                 "devlang": "c", "devfile": "generated/mdo_unity.c"}}
     if not headless:
-        upstream = json.loads((ROOT / "app/xs.json").read_text(encoding="utf-8"))
+        upstream = json.loads((HOST_SOURCE / "app/xs.json").read_text(encoding="utf-8"))
         service["window"] = upstream["services"][0]["window"]
     return {"services": [service]}
 
@@ -112,7 +113,7 @@ class Application:
             try:
                 result = self.request("/api/v1/bootstrap")
                 if result.get("data", {}).get("ready"):
-                    expected = json.loads((ROOT / "app/release.json").read_text(encoding="utf-8"))["version_name"]
+                    expected = json.loads((HOST_SOURCE / "app/release.json").read_text(encoding="utf-8"))["version_name"]
                     actual = result["data"].get("version")
                     if actual != expected:
                         raise RuntimeError(f"Deployed mdo version {actual} differs from source {expected}; run computer_use build")
@@ -155,10 +156,8 @@ def main() -> int:
         help="Explicitly authorize official Cua to attach existing Chromium profiles")
     package_parser=commands.add_parser("package", help="Package the official driver with its MCP configuration")
     package_parser.add_argument("--driver-directory",type=Path,help="Reuse an already verified official Cua directory")
-    package_parser.add_argument("--template-only",action="store_true",help="Export the legacy template without program files")
+    package_parser.add_argument("--output",type=Path,help="Ordinary directory ZIP output")
     commands.add_parser("probe", help="Verify real mdo/Cua discovery and disconnect")
-    commands.add_parser("install-template", help="Import the public template through the native mdo API")
-    commands.add_parser("verify-template", help="Verify native template connection creation and removal")
     addons_parser = commands.add_parser("addons", help="Inspect or install pinned optional local dependencies")
     addons_parser.add_argument("--install", action="store_true")
     tools_parser = commands.add_parser("tool-check", help="Run per-tool native acceptance on owned fixtures")
@@ -225,7 +224,7 @@ def main() -> int:
             write_json(STATE / "transport-check.json", reports)
             print(json.dumps(reports, ensure_ascii=False, indent=2))
             return 0 if all(r["passed"] for r in reports.values()) else 1
-        elif args.command in ("driver", "configure", "package", "probe", "install-template", "verify-template"):
+        elif args.command in ("driver", "configure", "package", "probe"):
             from . import driver
             if args.command == "driver":
                 executable = driver.install(STATE, args.archive)
@@ -233,21 +232,14 @@ def main() -> int:
                            "path": str(executable), "sha256": sha256(executable)})
                 print(executable)
             elif args.command == "package":
-                path = STATE / "computer-use.mdo-extension.json"
-                directory=None if args.template_only else args.driver_directory or STATE / "cua" / driver.LOCK["version"]
-                write_json(path, driver.extension_package(directory))
-                print(path)
-            elif args.command in ("probe", "install-template", "verify-template"):
-                from .integration import probe, install_template, verify_template
+                directory=args.driver_directory or STATE / "cua" / driver.LOCK["version"]
+                print(driver.extension_package(directory,args.output))
+            elif args.command == "probe":
+                from .integration import probe
                 with Application() as app:
                     app.ready()
-                    result = {"probe": probe, "install-template": install_template,
-                              "verify-template": verify_template}[args.command](app)
-                    write_json(STATE / (args.command + ".json"), result)
-                    if args.command == "install-template":
-                        result = {"installed": result["installed"], "template_id": result["template_id"],
-                                  "receipt_key": result["item"]["receipt"]["key"]}
-                    print(json.dumps(result, ensure_ascii=False, indent=2))
+                    print(json.dumps(probe(app),ensure_ascii=False,indent=2))
+
             else:
                 executable = args.driver or STATE / "cua" / driver.LOCK["version"] / "cua-driver.exe"
                 config = driver.connection(executable, args.enable, args.grant_existing_profile)

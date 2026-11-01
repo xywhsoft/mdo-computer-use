@@ -9,16 +9,7 @@
     "鼠标、键盘及控件操作",
     "Cua 原生浏览器工具"
   ],
-  "inputs": [
-    {
-      "id": "driver-path",
-      "type": "file",
-      "label": "Cua Driver 程序路径",
-      "description": "选择已解压的官方 Cua Driver 0.38.0 中的 cua-driver.exe。保留同目录的其他官方文件。",
-      "required": true,
-      "secret": false
-    }
-  ],
+  "inputs": [],
   "variants": [
     {
       "id": "windows",
@@ -26,21 +17,19 @@
       "platforms": [
         "windows-x86_64"
       ],
-      "requirements": "在 Windows 交互桌面安装官方 Cua Driver 0.38.0，使用支持图片及工具调用的模型。控制的是运行 mdo 的设备。模板不下载程序、不安装 Skill、不注入提示词；上游已知 UWP 窗口和取消问题保留原样。",
+      "requirements": "Windows x86_64 交互桌面；使用支持图片及工具调用的模型。随包包含官方 Cua Driver 0.38.0，无需手工选择程序。录屏和视觉解析的额外依赖不在基础包内；上游已知 UWP 窗口和取消限制保留原样。",
       "config": {
         "schema_version": 1,
         "name": "Computer Use",
         "description": "Computer Use：通过 Cua Driver 控制本机桌面和 Chromium 浏览器（browser）。提供截图、窗口、鼠标键盘、控件、剪贴板、录屏及可选视觉解析。",
         "transport": {
           "type": "stdio",
-          "program": {
-            "input": "driver-path"
-          },
+          "program": "cua-driver.exe",
           "arguments": [
             "mcp",
             "--direct"
           ],
-          "working_directory": null,
+          "working_directory": ".",
           "inherit_environment": true,
           "environment": []
         },
@@ -78,16 +67,14 @@
         "description": "Computer Use：通过 Cua Driver 控制本机桌面和 Chromium 浏览器（browser）。提供截图、窗口、鼠标键盘、控件、剪贴板、录屏及可选视觉解析。",
         "transport": {
           "type": "stdio",
-          "program": {
-            "input": "driver-path"
-          },
+          "program": "cua-driver.exe",
           "arguments": [
             "mcp",
             "--direct",
             "--grant",
             "existing-profile"
           ],
-          "working_directory": null,
+          "working_directory": ".",
           "inherit_environment": true,
           "environment": []
         },

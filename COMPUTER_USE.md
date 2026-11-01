@@ -1,5 +1,28 @@
 # mdo Computer Use
 
+## Current delivery — 2026-11-01
+
+The supported publisher is now `python -m computer_use package`, producing
+`computer-use-windows-x86_64.zip`. The ZIP root contains `extension.json`,
+`mcp.json`, all six unmodified official Cua files, license, README and provenance.
+The logical identity is `mcp:mdo.computer-use`; installation directories use the
+platform work XID. Public JSON never contains file bytes. The old JSON/v2
+publisher, template-only distribution and import commands have been removed.
+
+Development and current acceptance use `D:\GIT\mdo` as the authoritative host
+source, reusing its verified SDK and runtime. The old `app/` source snapshot and
+the observations below are historical; they must not be used to rebuild a new
+product or to infer compatibility with the current directory store.
+
+Current four native media/lifetime regressions and actual Cua ZIP install,
+63-tool discovery, connected identical-update and authorization variant checks
+have passed on a newly built mainline Windows 0.8.3 host. New model, relocation,
+uninstall and publication acceptance are recorded separately as they complete.
+No upstream Cua program or Agent prompt is patched.
+
+See [current operating guide](docs/computer-use.md). The following dated stages
+retain their original results and are not the current publishing instructions.
+
 This repository develops Computer Use on the mdo baseline
 `fdd32d6b` from <https://gitee.com/xywhsoft/mdo>. Its own remote is
 <https://gitee.com/xywhsoft/mdo-computer-use>.
