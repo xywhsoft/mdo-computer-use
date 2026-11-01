@@ -13,6 +13,7 @@
   "variants": [
     {
       "id": "windows",
+      "default": true,
       "label": "Windows 桌面",
       "platforms": [
         "windows-x86_64"
@@ -56,6 +57,7 @@
     },
     {
       "id": "windows-existing-profile",
+      "default": false,
       "label": "Windows 桌面及现有浏览器（显式授权）",
       "platforms": [
         "windows-x86_64"

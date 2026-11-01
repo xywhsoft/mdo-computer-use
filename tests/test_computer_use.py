@@ -29,6 +29,8 @@ class ComputerUsePackage(unittest.TestCase):
     def test_existing_browser_grant_is_a_separate_explicit_variant(self):
         template = recipe()
         variants = {v["id"]: v for v in template["variants"]}
+        self.assertTrue(variants["windows"]["default"])
+        self.assertFalse(variants["windows-existing-profile"]["default"])
         ordinary = variants["windows"]["config"]["transport"]["arguments"]
         granted = variants["windows-existing-profile"]["config"]["transport"]["arguments"]
         self.assertNotIn("--grant", ordinary)
