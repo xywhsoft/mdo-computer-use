@@ -16,7 +16,7 @@ class Api:
   except urllib.error.HTTPError as e:raise RuntimeError(str(e.code)+' '+path+' '+e.read().decode()[:1500]) from None
   if result.get('ok') is False:raise RuntimeError(path+' '+str(result.get('error')))
   return result.get('data',result)
- def sdk(self,method,params):return self.request('/application/call',{'method':method,'params':params,'context':{'project':'default'}})
+ def sdk(self,method,params):return self.request('/application/call',{'method':method,'params':params,'context':{'project':'default','extension':'mdo.extension-store'}})
  def connection(self,body):return self.request('/mcp/connections',body)
  def refresh(self,server):
   op=self.request('/mcp/'+server+'/refresh',{'operation_id':'op-c-'+__import__('uuid').uuid4().hex});end=time.monotonic()+45
